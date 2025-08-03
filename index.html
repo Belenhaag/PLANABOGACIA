@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Malla Curricular Abogacía - UNS</title>
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #FAF5EF;
+      margin: 0;
+      padding: 2rem;
+    }
+    h1, h2 {
+      font-family: 'Quicksand', sans-serif;
+      color: #A9746E;
+    }
+    .container {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .year {
+      background-color: #E8D8C3;
+      padding: 1rem;
+      border-radius: 10px;
+      flex: 1 1 300px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+    }
+    .subject {
+      background-color: white;
+      padding: 0.5rem;
+      margin: 0.5rem 0;
+      border-left: 5px solid #5C3A2E;
+      cursor: pointer;
+      position: relative;
+      border-radius: 5px;
+    }
+    .subject.locked {
+      background-color: #eee;
+      color: #999;
+      cursor: not-allowed;
+    }
+    .subject.approved {
+      border-left-color: #8B4A3B;
+      background-color: #F3E5DC;
+      color: #5C3A2E;
+    }
+    .tooltip {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 105%;
+      background-color: #8B4A3B;
+      color: white;
+      padding: 0.5rem;
+      border-radius: 5px;
+      white-space: nowrap;
+      z-index: 10;
+    }
+    .subject.locked:hover .tooltip {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <h1>Universidad Nacional del Sur - Abogacía</h1>
+  <div class="container">
+    <div class="year">
+      <h2>1° Año - 1° Cuatrimestre</h2>
+      <div class="subject" data-id="9098">9098 EVOLUCIÓN INSTITUCIONAL DEL DERECHO</div>
+      <div class="subject" data-id="4675">4675 HISTORIA CONSTITUCIONAL</div>
+      <div class="subject" data-id="9001">9001 INTRODUCCIÓN AL DERECHO</div>
+    </div>
+    <div class="year">
+      <h2>1° Año - 2° Cuatrimestre</h2>
+      <div class="subject locked" data-id="9004" data-req="9001">
+        9004 DERECHO PRIVADO - PARTE GENERAL
+        <span class="tooltip">Requiere: 9001</span>
+      </div>
+      <div class="subject" data-id="4758">4758 INTRODUCCIÓN AL ESTUDIO DE LAS CIENCIAS SOCIALES "D"</div>
+      <div class="subject" data-id="2395">2395 SOCIOLOGÍA</div>
+      <div class="subject" data-id="9107">9107 TALLER DE TÉCNICAS DE ACCESO A LA INFORMACIÓN JURÍDICA</div>
+    </div>
+    <div class="year">
+      <h2>2° Año - 1° Cuatrimestre</h2>
+      <div class="subject locked" data-id="9005" data-req="4675,9001">
+        9005 DERECHO CONSTITUCIONAL
+        <span class="tooltip">Requiere: 4675, 9001</span>
+      </div>
+      <div class="subject" data-id="9093">9093 DERECHOS HUMANOS</div>
+      <div class="subject" data-id="2109">2109 ECONOMÍA</div>
+      <div class="subject" data-id="4809">4809 TALLER DE DISCURSO ARGUMENTATIVO</div>
+      <div class="subject" data-id="9105">9105 TEORÍA DEL CONFLICTO Y MÉTODOS DE RESOLUCIÓN</div>
+    </div>
+    <div class="year">
+      <h2>2° Año - 2° Cuatrimestre</h2>
+      <div class="subject" data-id="9055">9055 CIENCIA POLÍTICA</div>
+      <div class="subject locked" data-id="9006" data-req="9004,9098">
+        9006 DERECHO DE LAS OBLIGACIONES
+        <span class="tooltip">Requiere: 9004, 9098</span>
+      </div>
+      <div class="subject locked" data-id="9008" data-req="9001,9005">
+        9008 DERECHO PENAL I
+        <span class="tooltip">Requiere: 9001, 9005</span>
+      </div>
+      <div class="subject locked" data-id="9110" data-req="9105">
+        9110 TALLER DE NEGOCIACIÓN Y MÉTODOS DE RESOLUCIÓN DE CONFLICTOS
+        <span class="tooltip">Requiere: 9105</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const subjects = document.querySelectorAll('.subject');
+    const state = JSON.parse(localStorage.getItem('aprobadas') || '{}');
+
+    function updateState() {
+      subjects.forEach(subj => {
+        const id = subj.dataset.id;
+        const req = subj.dataset.req?.split(',') || [];
+        const approved = req.every(r => state[r]);
+
+        if (req.length && !approved) {
+          subj.classList.add('locked');
+        } else {
+          subj.classList.remove('locked');
+        }
+
+        if (state[id]) {
+          subj.classList.add('approved');
+        } else {
+          subj.classList.remove('approved');
+        }
+      });
+    }
+
+    subjects.forEach(subj => {
+      subj.addEventListener('click', () => {
+        if (subj.classList.contains('locked')) return;
+        const id = subj.dataset.id;
+        state[id] = !state[id];
+        localStorage.setItem('aprobadas', JSON.stringify(state));
+        updateState();
+      });
+    });
+
+    updateState();
+  </script>
+</body>
+</html>
